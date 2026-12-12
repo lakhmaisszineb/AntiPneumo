@@ -18,8 +18,11 @@ def evaluate_model(model, test_loader):
     report = classification_report(targets, predictions, target_names=["NORMAL", "PNEUMONIA"], output_dict=True, zero_division=0)
     return {"accuracy": report["accuracy"], "loss": loss_sum / max(len(targets), 1),
             "precision": report["PNEUMONIA"]["precision"], "recall": report["PNEUMONIA"]["recall"],
-            "f1": report["PNEUMONIA"]["f1-score"], "confusion_matrix": confusion_matrix(targets, predictions).tolist(),
-            "classification_report": report}
+            "f1": report["PNEUMONIA"]["f1-score"], "macro_precision": report["macro avg"]["precision"],
+            "macro_recall": report["macro avg"]["recall"], "macro_f1": report["macro avg"]["f1-score"],
+            "normal_precision": report["NORMAL"]["precision"], "normal_recall": report["NORMAL"]["recall"],
+            "normal_f1": report["NORMAL"]["f1-score"],
+            "confusion_matrix": confusion_matrix(targets, predictions).tolist(), "classification_report": report}
 
 
 def save_evaluation(results, path="data/processed/evaluation_results.json"):

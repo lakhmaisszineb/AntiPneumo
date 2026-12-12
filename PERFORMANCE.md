@@ -43,3 +43,21 @@ The weighted experiment did not improve test recall or overall accuracy in this 
 5. Run the test split once after model and threshold selection.
 
 No test-derived threshold adjustment was performed in this implementation.
+
+## Comparative one-round results
+
+The following values come from `data/processed/comparison_results.json`, using 1 epoch, IID client partitions, batch size 16, image size 128, seed 42, and the separate test split:
+
+| Method | Accuracy | Pneumonia precision | Pneumonia recall | Pneumonia F1 | NORMAL recall | Macro F1 | Time |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Centralized | 80.13% | 75.88% | 100.00% | 86.28% | 47.01% | 75.12% | 71.98 s |
+| Local client 1 | 78.69% | 74.57% | 100.00% | 85.43% | 43.16% | 72.87% | 30.75 s |
+| Local client 2 | 84.29% | 80.04% | 99.74% | 88.81% | 58.55% | 81.23% | 31.39 s |
+| Local client 3 | 80.93% | 76.73% | 99.74% | 86.73% | 49.57% | 76.42% | 32.51 s |
+| Federated FedAvg | 79.81% | 75.68% | 99.74% | 86.06% | 46.58% | 74.72% | 86.23 s |
+
+The NORMAL class remains weak across the experiment: recall ranges from 43.16% to 58.55%. The test split was used for final reporting only; it was not used to select class weights or decision thresholds.
+
+## Kafka and execution isolation
+
+Each federated run receives a UUID `run_id`. Global-model, model-update, and training-metrics messages carry that identifier. Kafka consumers reject mismatched run or round identifiers. The current simulated clients remain sequential within the coordinator process; this has not been reclassified as a true distributed client deployment.

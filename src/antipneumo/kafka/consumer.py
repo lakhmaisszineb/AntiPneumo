@@ -13,5 +13,12 @@ class KafkaConsumer:
         self.client.subscribe(topics)
     def poll(self, timeout=1.0):
         return self.client.poll(timeout)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
+
     def close(self):
         self.client.close()

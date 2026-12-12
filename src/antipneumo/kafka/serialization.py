@@ -10,6 +10,18 @@ def encode_model_message(payload, state_dict):
     model_bytes = buffer.getvalue()
     return HEADER + struct.pack("<I", len(payload_bytes)) + payload_bytes + model_bytes
 
+def validate_model_metadata(metadata, expected_run_id=None, expected_round_id=None, require_client=False):
+    for field in ("run_id", "round_id", "model_version"):
+        if field not in metadata:
+            raise ValueError(f"Missing required metadata: {field}")
+    if expected_run_id is not None and metadata.get("run_id") != expected_run_id:
+        raise ValueError("run_id mismatch")
+    if expected_round_id is not None and metadata.get("round_id") != expected_round_id:
+        raise ValueError("round_id mismatch")
+    if require_client and not metadata.get("client_id"):
+        raise ValueError("Missing client_id")
+    return True
+
 def decode_model_message(data):
     if not data.startswith(HEADER):
         raise ValueError("Invalid AntiPneumo model message")

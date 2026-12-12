@@ -1,4 +1,4 @@
-import json, logging, time
+import json, logging, time, uuid
 from pathlib import Path
 from ..cnn.model import init_model, state_dict_cpu
 from ..server.aggregation import fedavg
@@ -6,7 +6,7 @@ from ..server.aggregation import fedavg
 log = logging.getLogger(__name__)
 
 class FederatedCoordinator:
-    def __init__(self, clients, rounds=5, expected_clients=None, checkpoint_dir="models/global_model"):
+    def __init__(self, clients, rounds=5, expected_clients=None, checkpoint_dir="models/global_model", run_id=None):
         self.clients = clients
         self.rounds = rounds
         self.expected_clients = expected_clients or {client.client_id for client in clients}
@@ -14,13 +14,14 @@ class FederatedCoordinator:
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
         self.global_model = init_model()
         self.history = []
+        self.run_id = run_id or str(uuid.uuid4())
 
     def run(self, epochs=2, lr=0.001, kafka=None, class_weights=None):
         for round_id in range(1, self.rounds + 1):
             updates = []
             log.info("Starting federated round %s", round_id)
             for client in self.clients:
-                update = client.train(self.global_model, round_id, epochs, lr, class_weights)
+                update = client.train(self.global_model, round_id, epochs, lr, class_weights, self.run_id)
                 updates.append(update)
                 if kafka:
                     kafka.publish_update(update)
@@ -37,7 +38,7 @@ class FederatedCoordinator:
             import torch
             torch.save(torch_save, checkpoint)
             log.info("FedAvg completed for round %s; checkpoint saved", round_id)
-            self.history.append({"round_id": round_id,
+            self.history.append({"run_id": self.run_id, "round_id": round_id,
                                  "client_metrics": {u["client_id"]: u["training_metrics"] for u in updates}})
         final = self.checkpoint_dir / "final_global_model.pth"
         import torch
@@ -48,16 +49,21 @@ class FederatedCoordinator:
         return self.global_model, self.history
 
     def run_kafka(self, epochs=2, lr=0.001, bootstrap="localhost:9092", timeout=120, class_weights=None):
+        from ..kafka.producer import KafkaProducer
+        producer = KafkaProducer(bootstrap)
+        try:
+            return self._run_kafka(producer, epochs, lr, bootstrap, timeout, class_weights)
+        finally:
+            producer.close()
+
+    def _run_kafka(self, producer, epochs=2, lr=0.001, bootstrap="localhost:9092", timeout=120, class_weights=None):
         import time
         import torch
-        from ..kafka.producer import KafkaProducer
         from ..kafka.consumer import KafkaConsumer
-        from ..kafka.serialization import encode_model_message, decode_model_message, json_payload
-
-        producer = KafkaProducer(bootstrap)
+        from ..kafka.serialization import encode_model_message, decode_model_message, json_payload, validate_model_metadata
 
         for round_id in range(1, self.rounds + 1):
-            global_payload = {"round_id": round_id, "model_version": round_id,
+            global_payload = {"run_id": self.run_id, "round_id": round_id, "model_version": round_id,
                               "sender": "coordinator", "timestamp": time.time()}
             producer.produce("global-model", "coordinator", encode_model_message(global_payload, state_dict_cpu(self.global_model)))
             producer.flush()
@@ -82,9 +88,10 @@ class FederatedCoordinator:
                         continue
                     try:
                         metadata, state_dict = decode_model_message(message.value())
-                        if metadata.get("round_id") == round_id:
-                            received = state_dict
-                            break
+                        validate_model_metadata(metadata, expected_run_id=self.run_id,
+                                                expected_round_id=round_id)
+                        received = state_dict
+                        break
                     except Exception as exc:
                         log.warning("Ignoring invalid global-model message: %s", exc)
                 global_consumer.close()
@@ -92,11 +99,11 @@ class FederatedCoordinator:
                     raise TimeoutError(f"Client {client.client_id} did not receive round {round_id} global model")
 
                 self.global_model.load_state_dict(received)
-                update = client.train(self.global_model, round_id, epochs, lr, class_weights)
+                update = client.train(self.global_model, round_id, epochs, lr, class_weights, self.run_id)
                 producer.produce("model-updates", client.client_id,
                                  encode_model_message(update, update["state_dict"]))
 
-                metric_payload = {"client_id": client.client_id, "round_id": round_id,
+                metric_payload = {"run_id": self.run_id, "client_id": client.client_id, "round_id": round_id,
                                   "epoch": epochs, "timestamp": time.time()}
                 metric_payload.update(update["training_metrics"])
                 producer.produce("training-metrics", client.client_id, json_payload(metric_payload))
@@ -111,9 +118,9 @@ class FederatedCoordinator:
                     continue
                 try:
                     metadata, state_dict = decode_model_message(message.value())
-                    client_id = metadata.get("client_id")
-                    if metadata.get("round_id") != round_id:
-                        continue
+                    validate_model_metadata(metadata, expected_run_id=self.run_id,
+                                            expected_round_id=round_id, require_client=True)
+                    client_id = metadata["client_id"]
                     if client_id not in self.expected_clients:
                         log.warning("Ignoring unknown client update: %s", client_id)
                         continue
@@ -145,12 +152,12 @@ class FederatedCoordinator:
             torch.save({"round_id": round_id, "model_version": round_id,
                         "state_dict": aggregated, "training_history": self.history}, checkpoint)
 
-            redistributed = {"round_id": round_id, "model_version": round_id,
+            redistributed = {"run_id": self.run_id, "round_id": round_id, "model_version": round_id,
                              "sender": "coordinator", "timestamp": time.time()}
             producer.produce("global-model", "coordinator", encode_model_message(redistributed, aggregated))
             producer.flush()
 
-            round_entry = {"round_id": round_id,
+            round_entry = {"run_id": self.run_id, "round_id": round_id,
                            "client_metrics": {u["client_id"]: u["training_metrics"] for u in updates.values()}}
             self.history.append(round_entry)
             log.info("FedAvg completed for Kafka round %s; checkpoint saved", round_id)

@@ -67,7 +67,7 @@ After installing PySpark:
 
 ```bash
 python -m pip install 'pyspark>=3.5,<4.0'
-python scripts/run_spark_streaming.py
+ANTIPNEUMO_RUN_ID=<new-run-uuid> python scripts/run_spark_streaming.py
 ```
 
 ## Tests
@@ -78,19 +78,11 @@ pytest -q
 
 ## Status
 
-Core CNN, FedAvg, direct in-process federated orchestration, serialization, API, local inference, and tests are implemented. Docker Kafka and Spark depend on external service availability and must be validated at runtime. Dataset loading and real training require network access and may take substantial disk/CPU time.
+- `pytest -q`: 17 tests passing.
+- Real Kafka two-run isolation tested with identical round 1 and distinct run UUIDs.
+- Spark Kafka connector tested and filtered to a specific run UUID.
+- Comparative results are documented in `PERFORMANCE.md` and `reports/comparative_results.json`.
 
-## Verified Status
+## Distributed execution limitation
 
-- Environment: Python 3.12 virtual environment with CPU-only PyTorch 2.6.0.
-- Dataset: Hugging Face `mmenendezg/pneumonia_x_ray` loaded successfully. Train: 4,187 (`NORMAL` 1,080, `PNEUMONIA` 3,107); validation: 1,045 (`NORMAL` 269, `PNEUMONIA` 776); test: 624 (`NORMAL` 234, `PNEUMONIA` 390).
-- Direct federation: one real round completed across all three IID partitions.
-- Kafka federation: one real round completed through `global-model` and `model-updates`; real client metrics were published to `training-metrics` and FedAvg completed.
-- Kafka broker: Docker KRaft running with 10 MB model payload limits.
-- Spark: PySpark 3.5.10 consumed real Kafka metrics with connector `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.10` and displayed aggregation by round/client.
-- API: health and multipart prediction smoke-tested successfully.
-- Tests: 12 passed after the class-weight audit test was added.
-- Baseline test: 79.81% accuracy, pneumonia recall 99.74%, pneumonia F1 86.06%, `[[109,125],[1,389]]` after one round.
-- Class-weight test: 78.69% test accuracy and no normal-recall improvement; retained only as a validated experiment. See `PERFORMANCE.md`.
-
-Remaining work includes multi-round experiments, final comparative JSON/plots, and optional threshold calibration using validation data only.
+The Kafka coordinator publishes and consumes real messages, but the current simulated clients are invoked sequentially inside the Python coordinator process. Therefore this is a Kafka-integrated prototype, not a cluster of autonomous distributed client processes.

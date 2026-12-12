@@ -1,4 +1,4 @@
-def build_spark_job(bootstrap="localhost:9092", checkpoint="data/processed/spark_checkpoint"):
+def build_spark_job(bootstrap="localhost:9092", checkpoint="data/processed/spark_checkpoint", run_id=None):
     """Build a Spark 3.5.10 Kafka Structured Streaming metrics reader."""
     from pyspark.sql import SparkSession
     from pyspark.sql.functions import avg, col, from_json, from_unixtime
@@ -23,6 +23,7 @@ def build_spark_job(bootstrap="localhost:9092", checkpoint="data/processed/spark
         StructField("validation_recall", DoubleType(), True),
         StructField("validation_f1", DoubleType(), True),
         StructField("timestamp", DoubleType(), True),
+        StructField("run_id", StringType(), True),
     ])
 
     raw = (spark.readStream.format("kafka")
@@ -33,8 +34,10 @@ def build_spark_job(bootstrap="localhost:9092", checkpoint="data/processed/spark
            .load())
     events = (raw.select(from_json(col("value").cast("string"), schema).alias("event"))
               .select("event.*")
-              .filter(col("client_id").isNotNull() & col("round_id").isNotNull())
-              .withColumn("event_timestamp", from_unixtime(col("timestamp")).cast("timestamp")))
+              .filter(col("run_id").isNotNull() & col("client_id").isNotNull() & col("round_id").isNotNull()))
+    if run_id:
+        events = events.filter(col("run_id") == run_id)
+    events = events.withColumn("event_timestamp", from_unixtime(col("timestamp")).cast("timestamp"))
 
     aggregates = (events.groupBy("round_id", "client_id")
                   .agg(avg("train_loss").alias("avg_train_loss"),
