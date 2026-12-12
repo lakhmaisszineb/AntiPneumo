@@ -29,6 +29,12 @@ credentials*.json
 /models/**/*.pth
 /models/**/*.pt
 /models/**/*.onnx
+/models/runs/
+/models/versions/
+/models/active_model.json
+/data/managed_datasets/
+/data/registry/
+/data/antipneumo.sqlite3*
 *.ckpt
 runs/
 wandb/

@@ -35,6 +35,42 @@ python scripts/run_federated.py
 
 The final federated model is saved to `models/global_model/final_global_model.pth`.
 
+## Experiment control
+
+Start the complete local application with `./run.sh`, then use the **Manage** menu:
+
+- **CNN architecture** validates a JSON architecture, shows output dimensions and parameter counts, and stores the selected architecture for future runs. The legacy three-block CNN remains the default and loads its existing weights. Custom architectures are data-only configurations; arbitrary Python is never accepted.
+- **Clients** maintains the persistent simulated-client roster, local epoch and batch-size overrides, and previews the exact IID, non-IID, balanced, or unbalanced training partition for a selected dataset.
+- **Datasets** imports multiple JPEG/PNG/WebP images, or ZIP archives arranged as `train/NORMAL/...`, `validation/PNEUMONIA/...`, and `test/...`. Each import creates a new immutable version; reassignments also create a version. Training, validation, and test paths remain separate.
+- **Federated Learning** configures and launches asynchronous runs. SQLite stores run status and round metrics. The global validation set is evaluated after each round, and the test set is evaluated once at completion. Stop requests take effect after the current local round.
+- **Runs** shows persisted history and compares completed runs using their final test metrics.
+- **Models** retains the bundled baseline and completed run checkpoints. Download a PyTorch checkpoint, its JSON architecture, metadata, and metric report. A run never changes the prediction model; select **Set active** to switch versions.
+
+The cached `mmenendezg/pneumonia_x_ray` dataset is read-only. Imported datasets are stored under `data/managed_datasets/`; SQLite state is in `data/antipneumo.sqlite3`. The dataset has no patient identifiers, so patient-level independence is not claimed. Client execution remains sequential on one machine; Kafka is not started automatically for the in-process FedAvg runner.
+
+The architecture editor supports convolution filters, kernel, stride, padding, activation, max/average/no pooling, batch normalization, dropout, dense widths, and image size. The current dataset/API supports exactly the `NORMAL` and `PNEUMONIA` output classes, Cross Entropy loss, and Adam or SGD. Validation prevents incompatible spatial dimensions and models over 20 million parameters. ONNX export and pause/resume are not implemented.
+
+## CLI
+
+The same persistent registries and runs are available from the terminal:
+
+```bash
+python -m antipneumo.cli --help
+python -m antipneumo.cli clients list
+python -m antipneumo.cli clients add --name hospital_4
+python -m antipneumo.cli datasets list
+python -m antipneumo.cli datasets import --dataset-id ward-xray --split train --label NORMAL --files /path/to/xray.png
+python -m antipneumo.cli train start --clients 3 --rounds 20 --local-epochs 2 --batch-size 32 --learning-rate 0.001
+python -m antipneumo.cli train status --run-id RUN_ID
+python -m antipneumo.cli train metrics --run-id RUN_ID
+python -m antipneumo.cli train stop --run-id RUN_ID
+python -m antipneumo.cli experiments compare
+python -m antipneumo.cli models list
+python -m antipneumo.cli models export --version MODEL_VERSION --format pytorch --output ./export
+```
+
+`train start` launches a detached local worker and returns a `run_id`; `train stop` requests a stop after the current round. The same SQLite database prevents simultaneous experiments across the API and CLI.
+
 ## Kafka
 
 ```bash
@@ -78,9 +114,8 @@ pytest -q
 
 ## Status
 
-- `pytest -q`: 17 tests passing.
-- Real Kafka two-run isolation tested with identical round 1 and distinct run UUIDs.
-- Spark Kafka connector tested and filtered to a specific run UUID.
+- Real Kafka two-run isolation is tested with identical round 1 and distinct run UUIDs.
+- Spark Kafka connector is tested and filtered to a specific run UUID.
 - Comparative results are documented in `PERFORMANCE.md` and `reports/comparative_results.json`.
 
 ## Distributed execution limitation

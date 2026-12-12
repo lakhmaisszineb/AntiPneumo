@@ -11,7 +11,7 @@ type ContextValue = {
 
 export const translations = {
   fr: {
-    dashboard:'Tableau de bord', detection:'Détection', federated:'Apprentissage fédéré', monitoring:'Monitoring', experiments:'Expériences', about:'À propos',
+    dashboard:'Tableau de bord', detection:'Détection', federated:'Apprentissage fédéré', monitoring:'Monitoring', experiments:'Expériences', about:'À propos', cnnArchitecture:'Architecture CNN', clients:'Clients', datasets:'Datasets', runs:'Runs', models:'Modèles', management:'Gestion',
     overview:'Vue d’ensemble', backend:'Backend', model:'Modèle global', classes:'Classes', imageSize:'Taille d’image', simulatedClients:'Clients simulés', rounds:'Rounds',
     online:'En ligne', offline:'Hors ligne', unknown:'Inconnu', notVerified:'Non vérifié', modelLoaded:'Modèle chargé', modelMissing:'Modèle absent',
     apiMode:'Mode API / Backend', localMode:'Inférence locale', localUnavailable:'Non disponible sur cet appareil',
@@ -22,7 +22,7 @@ export const translations = {
     scientificBenchmark:'Évaluation scientifique', accuracy:'Accuracy', precisionPneumonia:'Précision (PNEUMONIA)', recallPneumonia:'Rappel (PNEUMONIA)', f1Pneumonia:'F1-score (PNEUMONIA)', macroF1:'F1 macro', normalRecall:'Rappel NORMAL', trainingTime:'Temps d’entraînement', confusionMatrix:'Matrice de confusion', actualNormal:'Réel NORMAL', actualPneumonia:'Réel PNEUMONIA', centralizedCurve:'Courbe d’apprentissage centralisée', trainingLoss:'Perte d’entraînement', localTraining:'Entraînement local', transmission:'Transmission Kafka', redistribution:'Redistribution', coordinator:'Coordinateur', latest:'Dernier',
   },
   en: {
-    dashboard:'Dashboard', detection:'Detection', federated:'Federated Learning', monitoring:'Monitoring', experiments:'Experiments', about:'About',
+    dashboard:'Dashboard', detection:'Detection', federated:'Federated Learning', monitoring:'Monitoring', experiments:'Experiments', about:'About', cnnArchitecture:'CNN architecture', clients:'Clients', datasets:'Datasets', runs:'Runs', models:'Models', management:'Manage',
     overview:'Overview', backend:'Backend', model:'Global model', classes:'Classes', imageSize:'Image size', simulatedClients:'Simulated clients', rounds:'Rounds',
     online:'Online', offline:'Offline', unknown:'Unknown', notVerified:'Not verified', modelLoaded:'Model loaded', modelMissing:'Model missing',
     apiMode:'Backend/API mode', localMode:'Local inference', localUnavailable:'Not available on this device',

@@ -19,11 +19,16 @@ def evaluate(model, loader, criterion=None):
         targets.extend(labels.tolist())
         predictions.extend(pred.tolist())
     precision, recall, f1, _ = precision_recall_fscore_support(targets, predictions, average="binary", zero_division=0)
-    return {"loss": loss_sum / max(total, 1), "accuracy": correct / max(total, 1), "precision": float(precision), "recall": float(recall), "f1": float(f1), "confusion_matrix": confusion_matrix(targets, predictions).tolist()}
+    macro_f1 = precision_recall_fscore_support(targets, predictions, average="macro", zero_division=0)[2]
+    weighted_f1 = precision_recall_fscore_support(targets, predictions, average="weighted", zero_division=0)[2]
+    return {"loss": loss_sum / max(total, 1), "accuracy": correct / max(total, 1), "precision": float(precision), "recall": float(recall), "f1": float(f1), "macro_f1": float(macro_f1), "weighted_f1": float(weighted_f1), "confusion_matrix": confusion_matrix(targets, predictions, labels=[0, 1]).tolist()}
 
-def train_local(model, train_loader, val_loader=None, epochs=2, lr=0.001, class_weights=None):
+def train_local(model, train_loader, val_loader=None, epochs=2, lr=0.001, class_weights=None, optimizer_name="adam"):
     model = deepcopy(model).cpu()
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    optimizers = {"adam": torch.optim.Adam, "sgd": torch.optim.SGD}
+    if optimizer_name not in optimizers:
+        raise ValueError(f"Unsupported optimizer: {optimizer_name}")
+    optimizer = optimizers[optimizer_name](model.parameters(), lr=lr)
     weights = None if class_weights is None else torch.tensor(class_weights, dtype=torch.float32)
     criterion = torch.nn.CrossEntropyLoss(weight=weights)
     validation_criterion = torch.nn.CrossEntropyLoss()

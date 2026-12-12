@@ -7,6 +7,11 @@ import Federated from './pages/Federated'
 import Monitoring from './pages/Monitoring'
 import Experiments from './pages/Experiments'
 import About from './pages/About'
+import Architecture from './pages/Architecture'
+import Clients from './pages/Clients'
+import Datasets from './pages/Datasets'
+import Runs from './pages/Runs'
+import Models from './pages/Models'
 import './App.css'
 
 function AppRoutes() {
@@ -19,6 +24,11 @@ function AppRoutes() {
         <Route path="/monitoring" element={<Monitoring />} />
         <Route path="/experiments" element={<Experiments />} />
         <Route path="/about" element={<About />} />
+        <Route path="/architecture" element={<Architecture />} />
+        <Route path="/clients" element={<Clients />} />
+        <Route path="/datasets" element={<Datasets />} />
+        <Route path="/runs" element={<Runs />} />
+        <Route path="/models" element={<Models />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
