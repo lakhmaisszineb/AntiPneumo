@@ -1,0 +1,109 @@
+{
+  "experiment_conditions": {
+    "epochs": 1,
+    "rounds": 1,
+    "batch_size": 16,
+    "image_size": 128,
+    "seed": 42,
+    "test_used_once_per_mode": true
+  },
+  "results": {
+    "centralized": {
+      "accuracy": 0.8012820512820513,
+      "precision_pneumonia": 0.7587548638132295,
+      "recall_pneumonia": 1.0,
+      "f1_pneumonia": 0.8628318584070797,
+      "macro_f1": 0.751183371064005,
+      "normal_recall": 0.4700854700854701,
+      "confusion_matrix": [
+        [
+          110,
+          124
+        ],
+        [
+          0,
+          390
+        ]
+      ],
+      "training_time_seconds": 71.9750669002533
+    },
+    "local_client_1": {
+      "accuracy": 0.7868589743589743,
+      "precision_pneumonia": 0.745697896749522,
+      "recall_pneumonia": 1.0,
+      "f1_pneumonia": 0.8543263964950711,
+      "macro_f1": 0.7286557355609684,
+      "normal_recall": 0.43162393162393164,
+      "confusion_matrix": [
+        [
+          101,
+          133
+        ],
+        [
+          0,
+          390
+        ]
+      ],
+      "training_time_seconds": 30.752153396606445
+    },
+    "local_client_2": {
+      "accuracy": 0.842948717948718,
+      "precision_pneumonia": 0.8004115226337448,
+      "recall_pneumonia": 0.9974358974358974,
+      "f1_pneumonia": 0.8881278538812786,
+      "macro_f1": 0.8123434968331125,
+      "normal_recall": 0.5854700854700855,
+      "confusion_matrix": [
+        [
+          137,
+          97
+        ],
+        [
+          1,
+          389
+        ]
+      ],
+      "training_time_seconds": 31.386650800704956
+    },
+    "local_client_3": {
+      "accuracy": 0.8092948717948718,
+      "precision_pneumonia": 0.7672583826429981,
+      "recall_pneumonia": 0.9974358974358974,
+      "f1_pneumonia": 0.867335562987737,
+      "macro_f1": 0.7641521119781989,
+      "normal_recall": 0.49572649572649574,
+      "confusion_matrix": [
+        [
+          116,
+          118
+        ],
+        [
+          1,
+          389
+        ]
+      ],
+      "training_time_seconds": 32.51046395301819
+    },
+    "federated": {
+      "accuracy": 0.7980769230769231,
+      "precision_pneumonia": 0.7568093385214008,
+      "recall_pneumonia": 0.9974358974358974,
+      "f1_pneumonia": 0.8606194690265486,
+      "macro_f1": 0.7471701996295534,
+      "normal_recall": 0.4658119658119658,
+      "confusion_matrix": [
+        [
+          109,
+          125
+        ],
+        [
+          1,
+          389
+        ]
+      ],
+      "training_time_seconds": 86.2250485420227
+    }
+  },
+  "test_usage": "The test split was used only for final reporting. It was not used to choose class weights or thresholds.",
+  "distributed_status": "Kafka-integrated prototype; simulated clients run sequentially in the coordinator process."
+}

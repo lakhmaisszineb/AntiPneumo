@@ -50,3 +50,10 @@ zookeeper-data/
 spark-warehouse/
 derby.log
 metastore_db/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local

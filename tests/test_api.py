@@ -16,3 +16,11 @@ def test_model_info():
 def test_prediction_rejects_text_upload():
     response = client.post("/api/predict", files={"file": ("note.txt", b"hello", "text/plain")})
     assert response.status_code == 400
+
+def test_cors_allows_uncommon_frontend_port():
+    response = client.options("/api/predict", headers={
+        "Origin": "http://127.0.0.1:18473",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:18473"
