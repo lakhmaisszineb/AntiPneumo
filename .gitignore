@@ -1,0 +1,52 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets and local configuration
+.env
+*.pem
+*.key
+credentials*.json
+
+# Data and medical images
+/data/raw/
+/data/processed/
+/data/splits/
+*.jpg
+*.jpeg
+*.png
+*.dcm
+*.nii
+*.nii.gz
+
+# Models and experiment artifacts
+/models/**/*.pth
+/models/**/*.pt
+/models/**/*.onnx
+*.ckpt
+runs/
+wandb/
+
+# Logs, databases, uploads, temporary and IDE files
+/logs/
+*.log
+*.sqlite
+*.sqlite3
+tmp/
+uploads/
+.DS_Store
+.idea/
+.vscode/
+
+# Kafka and Spark
+kafka-data/
+zookeeper-data/
+spark-warehouse/
+derby.log
+metastore_db/

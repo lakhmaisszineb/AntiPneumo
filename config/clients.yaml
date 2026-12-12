@@ -1,0 +1,10 @@
+clients:
+  - client_id: client_1
+    batch_size: 16
+    local_epochs: 2
+  - client_id: client_2
+    batch_size: 16
+    local_epochs: 2
+  - client_id: client_3
+    batch_size: 16
+    local_epochs: 2

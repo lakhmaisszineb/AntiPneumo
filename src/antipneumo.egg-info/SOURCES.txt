@@ -1,0 +1,5 @@
+pyproject.toml
+src/antipneumo.egg-info/PKG-INFO
+src/antipneumo.egg-info/SOURCES.txt
+src/antipneumo.egg-info/dependency_links.txt
+src/antipneumo.egg-info/top_level.txt

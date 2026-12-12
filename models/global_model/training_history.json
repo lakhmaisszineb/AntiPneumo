@@ -1,0 +1,34 @@
+[
+  {
+    "round_id": 1,
+    "client_metrics": {
+      "client_1": {
+        "epoch": 1,
+        "train_loss": 0.3114499773584669,
+        "validation_loss": 0.12978054775620262,
+        "validation_accuracy": 0.9559808612440192,
+        "validation_precision": 0.9484029484029484,
+        "validation_recall": 0.9948453608247423,
+        "validation_f1": 0.9710691823899371
+      },
+      "client_2": {
+        "epoch": 1,
+        "train_loss": 0.46013338765647144,
+        "validation_loss": 0.218822067890441,
+        "validation_accuracy": 0.9100478468899521,
+        "validation_precision": 0.9913544668587896,
+        "validation_recall": 0.8865979381443299,
+        "validation_f1": 0.9360544217687075
+      },
+      "client_3": {
+        "epoch": 1,
+        "train_loss": 0.5091509680594167,
+        "validation_loss": 0.11841700897333725,
+        "validation_accuracy": 0.9540669856459331,
+        "validation_precision": 0.955,
+        "validation_recall": 0.9845360824742269,
+        "validation_f1": 0.9695431472081218
+      }
+    }
+  }
+]
