@@ -8,7 +8,8 @@ class KafkaConsumer:
         if Consumer is None:
             raise RuntimeError("confluent-kafka is not available")
         self.client = Consumer({"bootstrap.servers": bootstrap, "group.id": group,
-                                "enable.auto.commit": False, "auto.offset.reset": "earliest"})
+                                "enable.auto.commit": False, "auto.offset.reset": "earliest",
+                                "fetch.message.max.bytes": 10485760})
         self.client.subscribe(topics)
     def poll(self, timeout=1.0):
         return self.client.poll(timeout)

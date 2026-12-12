@@ -9,7 +9,17 @@
         "validation_accuracy": 0.9559808612440192,
         "validation_precision": 0.9484029484029484,
         "validation_recall": 0.9948453608247423,
-        "validation_f1": 0.9710691823899371
+        "validation_f1": 0.9710691823899371,
+        "validation_confusion_matrix": [
+          [
+            227,
+            42
+          ],
+          [
+            4,
+            772
+          ]
+        ]
       },
       "client_2": {
         "epoch": 1,
@@ -18,7 +28,17 @@
         "validation_accuracy": 0.9100478468899521,
         "validation_precision": 0.9913544668587896,
         "validation_recall": 0.8865979381443299,
-        "validation_f1": 0.9360544217687075
+        "validation_f1": 0.9360544217687075,
+        "validation_confusion_matrix": [
+          [
+            263,
+            6
+          ],
+          [
+            88,
+            688
+          ]
+        ]
       },
       "client_3": {
         "epoch": 1,
@@ -27,7 +47,17 @@
         "validation_accuracy": 0.9540669856459331,
         "validation_precision": 0.955,
         "validation_recall": 0.9845360824742269,
-        "validation_f1": 0.9695431472081218
+        "validation_f1": 0.9695431472081218,
+        "validation_confusion_matrix": [
+          [
+            233,
+            36
+          ],
+          [
+            12,
+            764
+          ]
+        ]
       }
     }
   }

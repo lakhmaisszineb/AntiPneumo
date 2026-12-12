@@ -40,7 +40,7 @@ The final federated model is saved to `models/global_model/final_global_model.pt
 ```bash
 docker compose up -d
 python scripts/run_kafka_demo.py
-python scripts/run_kafka_demo.py
+python scripts/run_federated.py --rounds 1 --epochs 1 --lr 0.001 --kafka --timeout 180
 ```
 
 Topics: `model-updates`, `global-model`, `training-metrics`. Kafka is separate from Python training and uses the KRaft single-broker Compose service.
@@ -84,11 +84,13 @@ Core CNN, FedAvg, direct in-process federated orchestration, serialization, API,
 
 - Environment: Python 3.12 virtual environment with CPU-only PyTorch 2.6.0.
 - Dataset: Hugging Face `mmenendezg/pneumonia_x_ray` loaded successfully. Train: 4,187 (`NORMAL` 1,080, `PNEUMONIA` 3,107); validation: 1,045 (`NORMAL` 269, `PNEUMONIA` 776); test: 624 (`NORMAL` 234, `PNEUMONIA` 390).
-- Real training: one federated round completed sequentially across all three simulated clients using 1 local epoch. Final model saved to `models/global_model/final_global_model.pth`.
-- Held-out test accuracy: 79.81%; pneumonia precision: 75.68%; recall: 99.74%; F1: 86.06%; loss: 0.3918. Confusion matrix: `[[109,125],[1,389]]`. These results are from one round only and are not a claim of medical validity.
-- Tests: 11 passed.
-- Kafka: Docker KRaft broker running, all topics created, a metrics message was published and consumed successfully.
+- Direct federation: one real round completed across all three IID partitions.
+- Kafka federation: one real round completed through `global-model` and `model-updates`; real client metrics were published to `training-metrics` and FedAvg completed.
+- Kafka broker: Docker KRaft running with 10 MB model payload limits.
+- Spark: PySpark 3.5.10 consumed real Kafka metrics with connector `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.10` and displayed aggregation by round/client.
 - API: health and multipart prediction smoke-tested successfully.
-- Spark: PySpark 3.5.10 session starts locally. Kafka Structured Streaming code is implemented; a full Kafka jar-backed streaming run was not used for this final validation.
+- Tests: 12 passed after the class-weight audit test was added.
+- Baseline test: 79.81% accuracy, pneumonia recall 99.74%, pneumonia F1 86.06%, `[[109,125],[1,389]]` after one round.
+- Class-weight test: 78.69% test accuracy and no normal-recall improvement; retained only as a validated experiment. See `PERFORMANCE.md`.
 
-Core CNN, FedAvg, direct in-process federated orchestration, serialization, API, and local inference are implemented. Remaining work includes multi-round experiments, centralized/local baselines, Kafka-connected federated orchestration, plot generation, and a full Kafka+Spark streaming run.
+Remaining work includes multi-round experiments, final comparative JSON/plots, and optional threshold calibration using validation data only.

@@ -21,10 +21,12 @@ def evaluate(model, loader, criterion=None):
     precision, recall, f1, _ = precision_recall_fscore_support(targets, predictions, average="binary", zero_division=0)
     return {"loss": loss_sum / max(total, 1), "accuracy": correct / max(total, 1), "precision": float(precision), "recall": float(recall), "f1": float(f1), "confusion_matrix": confusion_matrix(targets, predictions).tolist()}
 
-def train_local(model, train_loader, val_loader=None, epochs=2, lr=0.001):
+def train_local(model, train_loader, val_loader=None, epochs=2, lr=0.001, class_weights=None):
     model = deepcopy(model).cpu()
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-    criterion = torch.nn.CrossEntropyLoss()
+    weights = None if class_weights is None else torch.tensor(class_weights, dtype=torch.float32)
+    criterion = torch.nn.CrossEntropyLoss(weight=weights)
+    validation_criterion = torch.nn.CrossEntropyLoss()
     history = []
     started = time.time()
     for epoch in range(1, epochs + 1):
@@ -40,6 +42,6 @@ def train_local(model, train_loader, val_loader=None, epochs=2, lr=0.001):
             total += labels.size(0)
         metrics = {"epoch": epoch, "train_loss": loss_sum / max(total, 1)}
         if val_loader:
-            metrics.update({f"validation_{k}": v for k, v in evaluate(model, val_loader, criterion).items() if k != "confusion_matrix"})
+            metrics.update({f"validation_{k}": v for k, v in evaluate(model, val_loader, validation_criterion).items()})
         history.append(metrics)
     return model, history, time.time() - started

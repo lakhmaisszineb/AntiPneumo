@@ -11,7 +11,8 @@ class KafkaProducer:
         if Producer is None:
             raise RuntimeError("confluent-kafka is not available")
         self.client = Producer({"bootstrap.servers": bootstrap, "enable.idempotence": True,
-                                "acks": "all", "socket.timeout.ms": 5000})
+                                "acks": "all", "socket.timeout.ms": 5000,
+                                "message.max.bytes": 10485760})
     def produce(self, topic, key, value):
         self.client.produce(topic, key=key.encode("utf-8") if isinstance(key, str) else key,
                             value=value, on_delivery=self._delivery)
